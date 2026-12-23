@@ -1,15 +1,6 @@
+import { ConverterForm } from "@/components/converter-form";
 import { SiteHeader } from "@/components/site-header";
-
-const banks = [
-  "Citi",
-  "Santander",
-  "Velobank",
-  "Revolut",
-  "Monobank",
-  "Pekao",
-  "PKO",
-  "Nest",
-];
+import { banks } from "@/lib/banks";
 
 export default function Home() {
   return (
@@ -17,7 +8,7 @@ export default function Home() {
       <SiteHeader />
 
       <main className="flex-1">
-        <section className="mx-auto w-full max-w-5xl px-6 pt-20 pb-16 sm:pt-28 sm:pb-24">
+        <section className="mx-auto w-full max-w-5xl px-6 pt-16 pb-10 sm:pt-20 sm:pb-14">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
             Bank CSV → Expense Manager
           </p>
@@ -28,14 +19,31 @@ export default function Home() {
             Pick the bank your statement comes from, upload its CSV export, and
             get back a clean file ready to import into Expense Manager.
           </p>
+        </section>
 
-          <p className="mt-10 inline-flex items-center gap-3 rounded-full border border-border bg-muted px-4 py-2 font-mono text-xs text-muted-foreground">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-accent"
-            />
-            Next.js migration in progress — upload form arrives next
-          </p>
+        <section
+          id="converter"
+          aria-labelledby="converter-heading"
+          className="mx-auto w-full max-w-5xl scroll-mt-8 px-6 pb-16 sm:pb-20"
+        >
+          <div className="grid gap-8 rounded-xl border border-border p-6 sm:p-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
+            <div>
+              <h2
+                id="converter-heading"
+                className="text-2xl font-semibold tracking-tight sm:text-3xl"
+              >
+                Convert a statement
+              </h2>
+              <p className="mt-3 max-w-sm text-pretty text-sm leading-relaxed text-muted-foreground">
+                Choose the bank, add its CSV export, and optionally attach a
+                categories mapping. The converted file downloads right away.
+              </p>
+              <p className="mt-6 max-w-xs font-mono text-xs leading-relaxed text-muted-foreground">
+                Processed on the server. Files are never stored.
+              </p>
+            </div>
+            <ConverterForm />
+          </div>
         </section>
 
         <section
@@ -52,10 +60,10 @@ export default function Home() {
           <ul className="mt-5 grid grid-cols-2 border-t border-l border-border sm:grid-cols-4">
             {banks.map((bank) => (
               <li
-                key={bank}
+                key={bank.id}
                 className="border-r border-b border-border px-4 py-3.5 font-mono text-sm"
               >
-                {bank}
+                {bank.label}
               </li>
             ))}
           </ul>

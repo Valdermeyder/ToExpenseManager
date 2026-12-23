@@ -2,7 +2,7 @@
 
 Convert CSV exports from supported banks into Expense Manager format.
 
-The application is being migrated to Next.js. The new app lives in `src/` (App Router) and currently ships the page shell; the upload form and bank converters are being moved over from the legacy Express app.
+The application is being migrated to Next.js. The new app lives in `src/` (App Router): the landing page hosts the CSV upload form, and `POST /api/convert` reuses the legacy bank converters to return the converted CSV.
 
 ## Run locally (Next.js)
 

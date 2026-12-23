@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+const navLinkClassName =
+  "rounded-sm font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
+
 export function SiteHeader() {
   return (
     <header className="border-b border-border">
@@ -31,11 +34,11 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Primary">
-          <a
-            href="#supported-banks"
-            className="rounded-sm font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-          >
+        <nav aria-label="Primary" className="flex items-center gap-6">
+          <a href="#converter" className={navLinkClassName}>
+            Converter
+          </a>
+          <a href="#supported-banks" className={navLinkClassName}>
             Banks
           </a>
         </nav>

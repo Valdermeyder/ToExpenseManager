@@ -2,6 +2,11 @@
 
 import { useState, type DragEvent, type FormEvent } from "react";
 import { banks, type BankId } from "@/lib/banks";
+import type { GoogleMapping } from "@/lib/google-drive";
+import {
+  CategoriesMappingField,
+  type MappingSource,
+} from "@/components/categories-mapping-field";
 
 type Status =
   | { state: "idle" }
@@ -21,11 +26,22 @@ function getDownloadName(header: string | null, fallbackName: string) {
 export function ConverterForm() {
   const [bank, setBank] = useState<BankId>(banks[0].id);
   const [file, setFile] = useState<File | null>(null);
+  const [mappingSource, setMappingSource] = useState<MappingSource>("local");
   const [mappingFile, setMappingFile] = useState<File | null>(null);
+  const [googleMapping, setGoogleMapping] = useState<GoogleMapping | null>(
+    null,
+  );
+  const [isMappingBusy, setIsMappingBusy] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [status, setStatus] = useState<Status>({ state: "idle" });
 
   const isConverting = status.state === "converting";
+
+  function resetStatus() {
+    if (status.state !== "converting") {
+      setStatus({ state: "idle" });
+    }
+  }
 
   function selectCsvFile(nextFile: File | null) {
     setFile(nextFile);
@@ -58,7 +74,16 @@ export function ConverterForm() {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("bank", bank);
-    if (mappingFile) {
+    if (mappingSource === "google") {
+      if (googleMapping) {
+        formData.append(
+          "categoriesMapping",
+          new File([googleMapping.json], "categories-mapping.json", {
+            type: "application/json",
+          }),
+        );
+      }
+    } else if (mappingFile) {
       formData.append("categoriesMapping", mappingFile);
     }
 
@@ -176,51 +201,29 @@ export function ConverterForm() {
         </label>
       </div>
 
-      <label
-        htmlFor="categories-mapping"
-        className="flex cursor-pointer flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-background px-4 py-3 transition-colors hover:border-muted-foreground/60 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
-      >
-        <span>
-          <span className="block text-sm font-medium text-foreground">
-            Categories mapping
-          </span>
-          <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-            Optional JSON file that assigns payers to categories.
-          </span>
-        </span>
-        <span className="flex min-w-0 items-center gap-3">
-          {mappingFile ? (
-            <span className="max-w-36 truncate font-mono text-xs text-muted-foreground">
-              {mappingFile.name}
-            </span>
-          ) : null}
-          <span className="shrink-0 rounded-md border border-border px-3 py-1.5 font-mono text-xs text-foreground">
-            {mappingFile ? "Replace" : "Choose JSON"}
-          </span>
-        </span>
-        <input
-          id="categories-mapping"
-          name="categoriesMapping"
-          type="file"
-          accept=".json,application/json"
-          disabled={isConverting}
-          onChange={(event) => {
-            setMappingFile(event.target.files?.[0] ?? null);
-            if (status.state !== "converting") {
-              setStatus({ state: "idle" });
-            }
-          }}
-          className="sr-only"
-        />
-      </label>
+      <CategoriesMappingField
+        source={mappingSource}
+        onSourceChange={setMappingSource}
+        file={mappingFile}
+        onFileChange={setMappingFile}
+        googleMapping={googleMapping}
+        onGoogleMappingChange={setGoogleMapping}
+        disabled={isConverting}
+        onBusyChange={setIsMappingBusy}
+        onInteraction={resetStatus}
+      />
 
       <div className="flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="submit"
-          disabled={isConverting}
+          disabled={isConverting || isMappingBusy}
           className="inline-flex items-center justify-center rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isConverting ? "Converting…" : "Convert & download"}
+          {isConverting
+            ? "Converting…"
+            : isMappingBusy
+              ? "Loading mapping…"
+              : "Convert & download"}
         </button>
 
         {status.state === "done" ? (

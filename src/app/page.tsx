@@ -36,7 +36,8 @@ export default function Home() {
               </h2>
               <p className="mt-3 max-w-sm text-pretty text-sm leading-relaxed text-muted-foreground">
                 Choose the bank, add its CSV export, and optionally attach a
-                categories mapping. The converted file downloads right away.
+                categories mapping from a local file or Google Drive. The
+                converted file downloads right away.
               </p>
               <p className="mt-6 max-w-xs font-mono text-xs leading-relaxed text-muted-foreground">
                 Processed on the server. Files are never stored.

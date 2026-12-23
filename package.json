@@ -15,6 +15,7 @@
     "lint": "eslint",
     "test": "jest",
     "e2e": "testcafe chrome ./e2e/*.js --app \"npm start\"",
+    "test:e2e": "playwright test",
     "prepare": "husky install"
   },
   "keywords": [
@@ -36,6 +37,8 @@
     "stream-transform": "^3.2.1"
   },
   "devDependencies": {
+    "@playwright/cli": "^0.1.27",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

@@ -14,3 +14,19 @@ jobs:
       uses: DevExpress/testcafe-action@latest
       with:
         args: chrome ./e2e/*.js --app "npm start"
+
+  playwright:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+    - name: Install dependencies
+      run: npm ci
+    - name: Install Playwright browser
+      run: npx playwright install --with-deps chromium
+    - name: Run Playwright tests
+      run: npm run test:e2e
